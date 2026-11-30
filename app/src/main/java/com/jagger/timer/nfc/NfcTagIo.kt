@@ -35,8 +35,10 @@ class NfcTagIo(private val activity: Activity) {
     val isSupported: Boolean get() = adapter != null
     val isEnabled: Boolean get() = adapter?.isEnabled == true
 
+    // No FLAG_READER_SKIP_NDEF_CHECK: with it Android never runs the NDEF check, so the tag exposes neither the Ndef nor
+    // the NdefFormatable technology and every write fails with "isn't an NFC data tag" (seen on a blank NTAG215).
     private val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
-        NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
+        NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V
 
     private var pendingWrite: ((TagWriteResult) -> Unit)? = null
     private var pendingRead: ((TagReadResult) -> Unit)? = null
@@ -109,7 +111,10 @@ class NfcTagIo(private val activity: Activity) {
                     return TagWriteResult.NeedsOverwrite("a different jPill tag")
                 }
                 ndef.writeNdefMessage(message)
-                val back = ndef.ndefMessage
+                // Android reads back using the NDEF size it cached when the tag was first checked (0 on a blank tag), so a
+                // plain read right after the write returns nothing and a good write looks failed. Reconnecting makes it
+                // re-check the tag first.
+                val back = ndef.run { close(); connect(); ndefMessage }
                 if (back == null || !back.toByteArray().contentEquals(message.toByteArray())) {
                     return TagWriteResult.Failed("The tag didn't keep what was written. Try again.")
                 }
