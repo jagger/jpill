@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-11-30
+
 ### Fixed
 - **Writing an NFC tag no longer fails on a real sticker.** jPill switched the phone into a reader mode that skips Android's NDEF check, so a blank NTAG tag looked like "an NFC tag jPill can't write to". It now lets Android check the tag first.
 - **A tag that was written correctly is no longer reported as "didn't keep what was written".** Android reads back using the tag size it cached before the write (0 on a blank tag), so jPill now reconnects before verifying.
@@ -240,7 +242,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - Scheduling engine with AlarmManager exact alarms and a foreground reminder service.
 - Basic home screen for testing, and runtime notification permission for Android 15.
 
-[Unreleased]: https://github.com/jagger/jpill/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/jagger/jpill/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/jagger/jpill/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/jagger/jpill/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/jagger/jpill/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/jagger/jpill/compare/v0.10.2...v0.11.0
