@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Fixed
+- **Writing an NFC tag no longer reports a failure when it worked.** jPill read the tag back to check it, but Android answered from a stale, pre-write size, so a good write looked like "The tag didn't keep what was written". The write result itself (which is an error if the tag rejects or loses the write) is now trusted.
+- **No more "Tag not linked here" card right after writing a tag.** Android re-scanned the sticker as soon as the write finished and opened the scan card for the tag you had just written. jPill now tells Android to ignore the tag until it is taken away.
+- The "writing failed" message now says a failed write can leave the tag empty, so write it again.
+
 ## [0.12.2] - 2026-11-30
 
 ### Fixed
