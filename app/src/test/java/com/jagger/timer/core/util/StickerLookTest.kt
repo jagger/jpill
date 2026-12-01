@@ -86,6 +86,40 @@ class StickerLookTest {
         )
     }
 
+    @Test fun randomLookIsNeverThePlainRedCircle() {
+        val rng = kotlin.random.Random(42)
+        repeat(5000) { assertFalse(StickerLook.random(rng = rng).sameAs(StickerLook.DEFAULT)) }
+    }
+
+    @Test fun randomLookAvoidsLooksAlreadyTaken() {
+        val rng = kotlin.random.Random(7)
+        val taken = mutableListOf<StickerLook>()
+        repeat(300) {
+            val look = StickerLook.random(taken, rng)
+            assertTrue("clash with an existing look", taken.none { it.sameAs(look) })
+            taken += look
+        }
+    }
+
+    @Test fun randomLooksVary() {
+        val rng = kotlin.random.Random(1)
+        val looks = (0 until 200).map { StickerLook.random(rng = rng) }
+        assertTrue(looks.toSet().size > 150)
+        assertTrue(looks.map { it.border }.toSet().size == StickerBorder.entries.size)
+        assertTrue(looks.map { it.icon }.toSet().size == StickerIcon.entries.size)
+    }
+
+    @Test fun sameSeedGivesTheSameRandomLook() {
+        assertEquals(StickerLook.random(rng = kotlin.random.Random(99)), StickerLook.random(rng = kotlin.random.Random(99)))
+    }
+
+    @Test fun descriptionUsesAnBeforeOrange() {
+        assertEquals(
+            "pink star with an orange corners border",
+            StickerLook(StickerBorder.CORNERS, StickerColor.ORANGE, StickerIcon.STAR, StickerColor.PINK).description
+        )
+    }
+
     @Test fun storedValuesRoundTripAndUnknownOnesFallBack() {
         val look = StickerLook(StickerBorder.CORNERS, StickerColor.PINK, StickerIcon.PENTAGON, StickerColor.GREEN)
         assertEquals(look, StickerLook.fromStored(look.border.key, look.borderColor.argb, look.icon.key, look.iconColor.argb))

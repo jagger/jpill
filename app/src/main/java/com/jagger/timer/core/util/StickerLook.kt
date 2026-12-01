@@ -62,9 +62,11 @@ data class StickerLook(
     /** Spoken description, e.g. "red star with a blue spiky border". */
     val description: String
         get() = "${iconColor.label} ${icon.label}" +
-            if (border == StickerBorder.NONE) "" else " with a ${borderColor.label} ${border.label} border"
+            if (border == StickerBorder.NONE) "" else " with ${article(borderColor.label)} ${borderColor.label} ${border.label} border"
 
     companion object {
+        private fun article(word: String) = if (word.first() in "aeiou") "an" else "a"
+
         val DEFAULT = StickerLook()
         private const val HASH_PREFIX = "jpill-sticker-v1:"
 
@@ -82,6 +84,22 @@ data class StickerLook(
                 icon = StickerIcon.entries[pick(2, StickerIcon.entries.size)],
                 iconColor = StickerColor.entries[pick(3, StickerColor.entries.size)]
             )
+        }
+
+        /**
+         * A random look for a new medicine: never the plain red circle (it reads as the Japanese flag) and, while there
+         * are still free ones, never a look in [taken], so medicines on one phone stay easy to tell apart.
+         */
+        fun random(taken: Collection<StickerLook> = emptyList(), rng: kotlin.random.Random = kotlin.random.Random): StickerLook {
+            var last = DEFAULT
+            repeat(500) {
+                last = StickerLook(
+                    StickerBorder.entries.random(rng), StickerColor.entries.random(rng),
+                    StickerIcon.entries.random(rng), StickerColor.entries.random(rng)
+                )
+                if (!last.sameAs(DEFAULT) && taken.none { it.sameAs(last) }) return last
+            }
+            return last
         }
 
         /** From the four values stored on a medicine; anything unknown falls back to the default pieces. */

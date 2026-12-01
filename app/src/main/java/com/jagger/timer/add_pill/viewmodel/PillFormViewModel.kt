@@ -125,6 +125,12 @@ class PillFormViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(nfcTagId = tag, name = name.orEmpty()).withLook(look)
                 }
+            } else {
+                // A brand-new medicine starts with a random look nobody else has, not the plain red circle.
+                viewModelScope.launch {
+                    val taken = pillRepository.getAllPillsIncludingArchived().first().map { it.stickerLook() }
+                    _uiState.update { if (it.look.sameAs(com.jagger.timer.core.util.StickerLook.DEFAULT)) it.withLook(com.jagger.timer.core.util.StickerLook.random(taken)) else it }
+                }
             }
         }
     }

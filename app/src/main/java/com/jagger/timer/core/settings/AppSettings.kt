@@ -46,6 +46,11 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
         get() = prefs.getInt(KEY_LAST_SEEN_VERSION, 0)
         set(v) { prefs.edit().putInt(KEY_LAST_SEEN_VERSION, v).apply() }
 
+    /** True once medicines left on the default look (a plain red circle) have been given random looks. See LookRandomizer. */
+    var looksRandomized: Boolean
+        get() = prefs.getBoolean(KEY_LOOKS_RANDOMIZED, false)
+        set(v) { prefs.edit().putBoolean(KEY_LOOKS_RANDOMIZED, v).apply() }
+
     val lockEnabledFlow: StateFlow<Boolean> = _lockEnabled
     val lockTimeoutFlow: StateFlow<Int> = _lockTimeoutSeconds
     val hideNamesFlow: StateFlow<Boolean> = _hideNames
@@ -67,6 +72,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
     companion object {
         const val DEFAULT_TIMEOUT_SECONDS = 60
         val TIMEOUT_CHOICES = listOf(0 to "Immediately", 30 to "After 30 seconds", 60 to "After 1 minute", 300 to "After 5 minutes", 900 to "After 15 minutes")
+        private const val KEY_LOOKS_RANDOMIZED = "looks_randomized"
         private const val KEY_LAST_SEEN_VERSION = "whats_new_last_seen_version"
         private const val KEY_NFC_BETA = "beta_nfc_tags"
         private const val KEY_RELIABILITY_SNOOZE = "reliability_snoozed_until"

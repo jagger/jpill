@@ -19,6 +19,9 @@ class PillRepository @Inject constructor(
 
     suspend fun getPillById(id: Long): PillEntity? = pillDao.getPillById(id)
 
+    suspend fun updateLook(id: Long, look: com.jagger.timer.core.util.StickerLook) =
+        pillDao.updateLook(id, look.border.key, look.borderColor.argb, look.icon.key, look.iconColor.argb)
+
     suspend fun getPillByNfcTag(tagId: String): PillEntity? = pillDao.getPillByNfcTag(tagId)
 
     suspend fun savePillWithSchedule(pill: PillEntity, schedule: ScheduleEntity): Long =
