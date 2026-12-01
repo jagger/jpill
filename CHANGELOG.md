@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-01
+
 ### Changed
 - **Medicines no longer all look like the Japanese flag.** The plain red circle that every medicine got in 0.13.0 is gone. Each medicine still on it now gets a random look that no other medicine has (once, after updating; a look you picked yourself is never touched), and a new medicine starts with a random look instead of the red circle. Restoring a backup made before sticker looks does the same.
 - A screen reader now says "an orange border" instead of "a orange border".
@@ -262,7 +264,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - Scheduling engine with AlarmManager exact alarms and a foreground reminder service.
 - Basic home screen for testing, and runtime notification permission for Android 15.
 
-[Unreleased]: https://github.com/jagger/jpill/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/jagger/jpill/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/jagger/jpill/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/jagger/jpill/compare/v0.12.3...v0.13.0
 [0.12.3]: https://github.com/jagger/jpill/compare/v0.12.2...v0.12.3
 [0.12.2]: https://github.com/jagger/jpill/compare/v0.12.1...v0.12.2
