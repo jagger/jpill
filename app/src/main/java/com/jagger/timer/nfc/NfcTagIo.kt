@@ -53,6 +53,7 @@ class NfcTagIo(private val activity: Activity) {
         pendingRead = null
         adapter?.enableReaderMode(activity, { tag ->
             val r = doWrite(tag, uri, overwrite)
+            if (r !is TagWriteResult.NeedsOverwrite) ignoreUntilRemoved(tag)
             main.post {
                 pendingWrite?.invoke(r)
                 if (r !is TagWriteResult.NeedsOverwrite) stop()
@@ -66,8 +67,17 @@ class NfcTagIo(private val activity: Activity) {
         pendingWrite = null
         adapter?.enableReaderMode(activity, { tag ->
             val r = doRead(tag)
+            ignoreUntilRemoved(tag)
             main.post { pendingRead?.invoke(r); stop() }
         }, flags, null)
+    }
+
+    /**
+     * Once reader mode ends, a sticker still held against the phone is re-scanned by the system and opens the "tag not
+     * linked here" card for a tag we just wrote. Ask the NFC service to leave this tag alone until it is taken away.
+     */
+    private fun ignoreUntilRemoved(tag: Tag) {
+        runCatching { adapter?.ignore(tag, 2000, null, null) }
     }
 
     fun stop() {
@@ -110,14 +120,10 @@ class NfcTagIo(private val activity: Activity) {
                 ) {
                     return TagWriteResult.NeedsOverwrite("a different jPill tag")
                 }
+                // writeNdefMessage throws if the tag rejects or loses the write, so reaching the next line means it succeeded.
+                // There is deliberately no read-back check: Android reads using the NDEF size it cached when the tag was first
+                // checked (0 on a blank tag), so a read right after the write returns nothing and a good write looked failed.
                 ndef.writeNdefMessage(message)
-                // Android reads back using the NDEF size it cached when the tag was first checked (0 on a blank tag), so a
-                // plain read right after the write returns nothing and a good write looks failed. Reconnecting makes it
-                // re-check the tag first.
-                val back = ndef.run { close(); connect(); ndefMessage }
-                if (back == null || !back.toByteArray().contentEquals(message.toByteArray())) {
-                    return TagWriteResult.Failed("The tag didn't keep what was written. Try again.")
-                }
             } finally {
                 runCatching { ndef.close() }
             }
@@ -129,7 +135,7 @@ class NfcTagIo(private val activity: Activity) {
             TagWriteResult.Written
         }
         } catch (e: Exception) {
-            TagWriteResult.Failed("Writing failed. Hold the phone steady against the sticker and try again.")
+            TagWriteResult.Failed("Writing failed. Hold the phone steady against the sticker and try again. A failed write can leave the tag empty, so write it again.")
         }
     }
 
