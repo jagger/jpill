@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Added
+- **Sticker looks for medicines.** Each medicine now has a look made of a border (square, dashed, cloud, circle, corners, spiky or none) with its own color, around a symbol (square, star, circle, triangle, X, heart, pentagon or infinity) with its own color, in red, orange, yellow, green, blue, purple, black or pink. It shows on your lists and in the add/edit form, drawn on a white square so every color stays readable.
+- **A suggested look from the NFC tag.** The tag's id decides a look (the same tag always suggests the same one, even on another phone), so you can make a matching physical sticker and stick it on the tag. It shows next to the tag in the medicine form with a "Use this look" button and a warning if another medicine already has exactly that look. A medicine you add from a scanned unknown tag starts with that look.
+
+### Changed
+- **The old colors and medical icons are replaced by sticker looks, and every existing medicine is reset to the default look** (a red circle, no border) when you update. Only appearance changes: doses, schedules, history and tags are untouched. Pick a new look in each medicine's edit form (or use the one its tag suggests).
+
 ## [0.12.3] - 2026-12-01
 
 ### Fixed

@@ -17,6 +17,7 @@ jPill reminds you when to take your medicines, logs every dose, keeps an eye on 
 - **Reminder reliability check:** warns you, with one-tap fixes, if notifications, battery settings or alarms would make a reminder late.
 - **Home-screen widget:** wait times for as-needed medicines with a one-tap Take now.
 - **Privacy:** optional fingerprint, face or PIN app lock, an option to hide medicine names on the lock screen, and a Delete all data button.
+- **Sticker looks:** each medicine gets a border + symbol, each with its own color; an NFC tag suggests a look from its id so you can make a matching sticker.
 - **Looks:** dark and light themes, accessibility checked (contrast, 48 dp touch targets, TalkBack labels).
 
 ## Privacy

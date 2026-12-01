@@ -13,7 +13,7 @@ import com.jagger.timer.core.data.local.entity.PillEntity
 import com.jagger.timer.core.data.local.entity.ScheduleEntity
 
 /** Bump with every schema change (and add the Migration). Backups restore only databases up to this version. */
-const val DB_VERSION = 7
+const val DB_VERSION = 8
 const val DB_NAME = "jaggernautimer_db"
 
 @Database(
@@ -31,6 +31,19 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun timerDao(): TimerDao
 
     companion object {
+        /**
+         * v7 -> v8: the sticker look (border + border color; the symbol and its color reuse `icon` and `color`).
+         * The old 12 colors and 12 medical icons are replaced by 8 colors and 8 symbols, so every existing medicine is reset
+         * to the default look (red circle, no border); only appearance changes, never doses, schedules or history.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE pills ADD COLUMN border TEXT NOT NULL DEFAULT 'none'")
+                db.execSQL("ALTER TABLE pills ADD COLUMN borderColor INTEGER NOT NULL DEFAULT -1754827")
+                db.execSQL("UPDATE pills SET color = -1754827, icon = 'circle'")
+            }
+        }
+
         /** v6 -> v7: an optional NFC tag id per medicine and per timer (unique). Existing pills get none; nothing else is touched. */
         val MIGRATION_6_7 = object : Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {

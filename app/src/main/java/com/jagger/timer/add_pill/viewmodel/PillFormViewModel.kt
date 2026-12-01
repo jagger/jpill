@@ -9,6 +9,7 @@ import com.jagger.timer.core.data.catalog.CatalogSearch
 import com.jagger.timer.core.data.catalog.CatalogSource
 import com.jagger.timer.core.data.catalog.DrugDatasetSource
 import com.jagger.timer.core.data.local.entity.PillEntity
+import com.jagger.timer.core.data.local.entity.stickerLook
 import com.jagger.timer.core.util.RxFormLogic
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,13 +29,25 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** This form state with the four sticker-look values set from [look]. */
+private fun PillFormUiState.withLook(look: com.jagger.timer.core.util.StickerLook) = copy(
+    border = look.border.key, borderColor = look.borderColor.argb, icon = look.icon.key, color = look.iconColor.argb
+)
+
+/** The look currently set in the form. */
+val PillFormUiState.look: com.jagger.timer.core.util.StickerLook
+    get() = com.jagger.timer.core.util.StickerLook.fromStored(border, borderColor, icon, color)
+
 data class PillFormUiState(
     val pillId: Long? = null,
     val name: String = "",
     val dosage: String = "",
     val unit: String = "mg",
-    val color: Int = com.jagger.timer.core.util.PillAppearance.defaultColor,
+    /** Sticker look: [icon] key and [color] are the symbol, [border] key and [borderColor] the frame around it. */
+    val color: Int = com.jagger.timer.core.util.StickerColor.RED.argb,
     val icon: String? = null,
+    val border: String = "none",
+    val borderColor: Int = com.jagger.timer.core.util.StickerColor.RED.argb,
     val scheduleType: ScheduleType = ScheduleType.FIXED_TIME,
     val recurrencePattern: RecurrencePattern = RecurrencePattern.DAILY,
     val timeMinutes: Int = 480,
@@ -107,7 +120,11 @@ class PillFormViewModel @Inject constructor(
             val tag: String? = savedStateHandle["tag"]
             val name: String? = savedStateHandle["name"]
             if (com.jagger.timer.nfc.NfcTagUri.isValidId(tag)) {
-                _uiState.update { it.copy(nfcTagId = tag, name = name.orEmpty()) }
+                // A new medicine from a scanned tag also gets the sticker look that tag suggests, so it matches the sticker on it.
+                val look = com.jagger.timer.core.util.StickerLook.fromTagId(tag!!)
+                _uiState.update {
+                    it.copy(nfcTagId = tag, name = name.orEmpty()).withLook(look)
+                }
             }
         }
     }
@@ -128,6 +145,8 @@ class PillFormViewModel @Inject constructor(
                         unit = pill.unit,
                         color = pill.color,
                         icon = pill.icon,
+                        border = pill.border,
+                        borderColor = pill.borderColor,
                         asNeeded = pill.asNeeded,
                         minIntervalMinutes = pill.minIntervalMinutes,
                         maxPer24h = pill.maxPer24h,
@@ -179,8 +198,16 @@ class PillFormViewModel @Inject constructor(
             ingredients = com.jagger.timer.core.util.IngredientLogic.normalize(med.ingredients)
         )
     }
-    fun updateColor(color: Int) = _uiState.update { it.copy(color = color) }
-    fun updateIcon(icon: String?) = _uiState.update { it.copy(icon = icon) }
+    fun updateLook(look: com.jagger.timer.core.util.StickerLook) = _uiState.update { it.withLook(look) }
+    fun updateBorder(b: com.jagger.timer.core.util.StickerBorder) = _uiState.update { it.copy(border = b.key) }
+    fun updateBorderColor(c: com.jagger.timer.core.util.StickerColor) = _uiState.update { it.copy(borderColor = c.argb) }
+    fun updateIcon(i: com.jagger.timer.core.util.StickerIcon) = _uiState.update { it.copy(icon = i.key) }
+    fun updateColor(c: com.jagger.timer.core.util.StickerColor) = _uiState.update { it.copy(color = c.argb) }
+
+    /** Name of another medicine (archived ones too) that already has exactly this look, or null if it is unique. */
+    suspend fun lookOwner(look: com.jagger.timer.core.util.StickerLook): String? =
+        pillRepository.getAllPillsIncludingArchived().first()
+            .firstOrNull { it.id != _uiState.value.pillId && it.stickerLook().sameAs(look) }?.name
     fun updateUnit(unit: String) = _uiState.update { it.copy(unit = unit) }
     fun updateDosage(dosage: String) = _uiState.update { it.copy(dosage = dosage) }
     fun updateIsPrescription(v: Boolean) = _uiState.update { it.copy(isPrescription = v) }
@@ -304,6 +331,8 @@ class PillFormViewModel @Inject constructor(
                 unit = state.unit,
                 color = state.color,
                 icon = state.icon,
+                border = state.border,
+                borderColor = state.borderColor,
                 asNeeded = state.asNeeded,
                 minIntervalMinutes = if (state.asNeeded) state.minIntervalMinutes else null,
                 maxPer24h = if (state.asNeeded) state.maxPer24h else null,
