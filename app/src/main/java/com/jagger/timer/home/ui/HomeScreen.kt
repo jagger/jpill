@@ -52,6 +52,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jagger.timer.core.data.local.entity.PillEntity
+import com.jagger.timer.core.data.local.entity.stickerLook
 import com.jagger.timer.core.data.model.TimelineEntry
 import com.jagger.timer.home.viewmodel.HomeViewModel
 import java.time.format.DateTimeFormatter
@@ -310,27 +311,13 @@ fun HomeScreenPreview() {
     HomeScreen(onAddPillClick = {}, onEditPillClick = {})
 }
 
-/** The pill's chosen icon on a tint of its chosen color. */
+/** The medicine's sticker look (symbol and border, each in its own color). */
 @Composable
 internal fun PillBadge(pill: PillEntity) {
-    val c = androidx.compose.ui.graphics.Color(pill.color)
-    androidx.compose.foundation.layout.Box(
-        modifier = Modifier
-            .padding(end = 10.dp)
-            .size(36.dp)
-            .androidx_background(c.copy(alpha = 0.18f)),
-        contentAlignment = Alignment.Center
-    ) {
-        // Dark purples vanish on a dark surface, so lift the icon toward white there.
-        val tint = if (androidx.compose.foundation.isSystemInDarkTheme())
-            androidx.compose.ui.graphics.lerp(c, androidx.compose.ui.graphics.Color.White, 0.45f)
-        else androidx.compose.ui.graphics.lerp(c, androidx.compose.ui.graphics.Color.Black, 0.3f)
-        Icon(com.jagger.timer.core.util.PillAppearance.icon(pill.icon), contentDescription = null, tint = tint)
-    }
+    com.jagger.timer.ui.sticker.StickerView(
+        look = pill.stickerLook(), size = 36.dp, modifier = Modifier.padding(end = 10.dp)
+    )
 }
-
-private fun Modifier.androidx_background(color: androidx.compose.ui.graphics.Color): Modifier =
-    this.then(Modifier.background(color, androidx.compose.foundation.shape.CircleShape))
 
 /** Heads-up that this medicine shares an active ingredient with another. Red once the shared 24h limit is reached or would be passed. */
 @Composable

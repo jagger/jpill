@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jagger.timer.add_pill.viewmodel.PillFormViewModel
+import com.jagger.timer.add_pill.viewmodel.look
 import com.jagger.timer.core.data.catalog.CatalogResult
 import com.jagger.timer.core.data.catalog.CatalogSource
 import com.jagger.timer.core.data.catalog.OtcCatalog
@@ -209,11 +210,12 @@ fun PillFormScreen(
                     )
                 }
 
-                AppearancePicker(
-                    color = uiState.color,
-                    icon = uiState.icon,
-                    onColor = { viewModel.updateColor(it) },
-                    onIcon = { viewModel.updateIcon(it) }
+                LookPicker(
+                    look = uiState.look,
+                    onBorder = { viewModel.updateBorder(it) },
+                    onBorderColor = { viewModel.updateBorderColor(it) },
+                    onIcon = { viewModel.updateIcon(it) },
+                    onIconColor = { viewModel.updateColor(it) }
                 )
 
                 if (uiState.strengthOptions.isNotEmpty()) {
@@ -287,6 +289,14 @@ fun PillFormScreen(
                 findOwner = { viewModel.tagOwner(it) },
                 onTagChanged = { viewModel.setNfcTagId(it) }
             )
+            uiState.nfcTagId?.let { tag ->
+                if (nfcEnabled) StickerSuggestion(
+                    tagId = tag,
+                    current = uiState.look,
+                    lookOwner = { viewModel.lookOwner(it) },
+                    onUse = { viewModel.updateLook(it) }
+                )
+            }
 
             // As-needed toggle
             Row(
@@ -770,59 +780,3 @@ private fun UnitDropdown(unit: String, onUnit: (String) -> Unit, modifier: Modif
     }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun AppearancePicker(color: Int, icon: String?, onColor: (Int) -> Unit, onIcon: (String?) -> Unit) {
-    val selected = com.jagger.timer.core.util.PillAppearance.icon(icon)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Color", style = MaterialTheme.typography.labelMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            com.jagger.timer.core.util.PillAppearance.colors.forEach { c ->
-                val colorName = com.jagger.timer.core.util.PillAppearance.colorName(c)
-                Box(
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize() // 48dp touch target around the 36dp swatch
-                        .size(36.dp)
-                        .background(androidx.compose.ui.graphics.Color(c), androidx.compose.foundation.shape.CircleShape)
-                        .border(
-                            if (c == color) 3.dp else 0.dp,
-                            MaterialTheme.colorScheme.onSurface,
-                            androidx.compose.foundation.shape.CircleShape
-                        )
-                        .selectable(selected = c == color, role = Role.RadioButton, onClick = { onColor(c) })
-                        .semantics { contentDescription = "$colorName color" },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (c == color) Icon(
-                        Icons.Default.Check, contentDescription = null,
-                        tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-        }
-        Text("Icon", style = MaterialTheme.typography.labelMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            com.jagger.timer.core.util.PillAppearance.icons.forEach { (name, vector) ->
-                val isSel = vector == selected
-                Box(
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .size(44.dp)
-                        .background(
-                            if (isSel) androidx.compose.ui.graphics.Color(color).copy(alpha = 0.2f)
-                            else androidx.compose.ui.graphics.Color.Transparent,
-                            androidx.compose.foundation.shape.CircleShape
-                        )
-                        .border(
-                            if (isSel) 2.dp else 1.dp,
-                            if (isSel) androidx.compose.ui.graphics.Color(color) else MaterialTheme.colorScheme.outlineVariant,
-                            androidx.compose.foundation.shape.CircleShape
-                        )
-                        .selectable(selected = isSel, role = Role.RadioButton, onClick = { onIcon(name) })
-                        .semantics { contentDescription = "$name icon" },
-                    contentAlignment = Alignment.Center
-                ) { Icon(vector, contentDescription = null, tint = androidx.compose.ui.graphics.Color(color)) }
-            }
-        }
-    }
-}

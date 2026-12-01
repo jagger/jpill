@@ -10,6 +10,10 @@ import androidx.room.PrimaryKey
  * Amount taken per dose in [PillEntity.unit]: strength ([PillEntity.dosage]) x [PillEntity.tabletsPerDose].
  * Null if the strength isn't a plain number (e.g. "1/2").
  */
+/** The medicine's sticker look (unknown stored values fall back to the default pieces). */
+fun PillEntity.stickerLook(): com.jagger.timer.core.util.StickerLook =
+    com.jagger.timer.core.util.StickerLook.fromStored(border, borderColor, icon, color)
+
 fun PillEntity.doseAmount(): Double? = dosage.trim().toDoubleOrNull()?.let { it * tabletsPerDose }
 
 @Entity(tableName = "pills", indices = [Index(value = ["nfcTagId"], unique = true)])
@@ -19,8 +23,17 @@ data class PillEntity(
     val name: String,
     val dosage: String,
     val unit: String, // e.g., "mg", "pill", "ml"
-    val color: Int,   // ARGB color for UI
-    val icon: String? = null, // Resource name or icon identifier
+    /** Color of the symbol on the medicine's sticker look (ARGB, one of [com.jagger.timer.core.util.StickerColor]). */
+    val color: Int,
+    /** Symbol key ([com.jagger.timer.core.util.StickerIcon.key]); null or unknown shows a circle. */
+    val icon: String? = null,
+    // --- Sticker look (DB v8) ---
+    /** Frame key ([com.jagger.timer.core.util.StickerBorder.key]) around the symbol. */
+    @ColumnInfo(defaultValue = "'none'")
+    val border: String = "none",
+    /** Color of the frame (ARGB, one of [com.jagger.timer.core.util.StickerColor]); ignored when [border] is "none". */
+    @ColumnInfo(defaultValue = "-1754827")
+    val borderColor: Int = -1754827,
     /** As-needed (OTC-style) pill: no schedule/alarms, driven by a cooldown timer instead. */
     @ColumnInfo(defaultValue = "0")
     val asNeeded: Boolean = false,
