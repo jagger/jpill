@@ -63,6 +63,7 @@ class MainActivity : FragmentActivity() {
 
     @Inject lateinit var appSettings: AppSettings
     @Inject lateinit var scheduleManager: com.jagger.timer.core.util.ScheduleManager
+    @Inject lateinit var lookRandomizer: com.jagger.timer.core.util.LookRandomizer
 
     /** Starts locked, so a cold start always asks (when the lock is on). */
     private var locked by mutableStateOf(true)
@@ -102,6 +103,7 @@ class MainActivity : FragmentActivity() {
         loadWhatsNew()
         com.jagger.timer.reminderlog.ReminderLog.log("APP OPEN", "version=${currentVersionCode()} " + com.jagger.timer.core.receiver.ReminderNotifier.deliveryState(this))
         lifecycleScope.launch { scheduleManager.rearmMissing("app-open") }
+        lifecycleScope.launch { runCatching { lookRandomizer.randomizeDefaultLooksOnce() } }
 
         setContent {
             val themeMode by appSettings.themeModeFlow.collectAsState()

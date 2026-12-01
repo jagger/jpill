@@ -67,6 +67,10 @@ interface PillDao {
     @Update
     suspend fun updatePill(pill: PillEntity)
 
+    /** Sets only the sticker look, so nothing else on the medicine can be overwritten. */
+    @Query("UPDATE pills SET border = :border, borderColor = :borderColor, icon = :icon, color = :color WHERE id = :id")
+    suspend fun updateLook(id: Long, border: String, borderColor: Int, icon: String, color: Int)
+
     @Delete
     suspend fun deletePill(pill: PillEntity)
 

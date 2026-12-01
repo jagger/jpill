@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Changed
+- **Medicines no longer all look like the Japanese flag.** The plain red circle that every medicine got in 0.13.0 is gone. Each medicine still on it now gets a random look that no other medicine has (once, after updating; a look you picked yourself is never touched), and a new medicine starts with a random look instead of the red circle. Restoring a backup made before sticker looks does the same.
+- A screen reader now says "an orange border" instead of "a orange border".
+
 ## [0.13.0] - 2026-12-01
 
 ### Added

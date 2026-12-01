@@ -32,7 +32,8 @@ import javax.inject.Singleton
 class BackupManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val database: AppDatabase,
-    private val eraser: DataEraser
+    private val eraser: DataEraser,
+    private val settings: com.jagger.timer.core.settings.AppSettings
 ) {
     private val tempSnapshot get() = File(context.cacheDir, "backup-snapshot.db")
     private val tempRestore get() = File(context.cacheDir, "backup-restore.db")
@@ -60,7 +61,7 @@ class BackupManager @Inject constructor(
             val plain = BackupCrypto.decrypt(readCapped(input), passphrase)
             tempRestore.delete()
             tempRestore.writeBytes(plain)
-            validate(tempRestore)
+            val backupVersion = validate(tempRestore)
 
             snapshot(safetyCopy)
             eraser.eraseAll() // cancels every alarm and posted notification belonging to the data being replaced
@@ -69,6 +70,8 @@ class BackupManager @Inject constructor(
             val live = context.getDatabasePath(DB_NAME)
             listOf("", "-wal", "-shm", "-journal").forEach { File(live.path + it).delete() }
             tempRestore.copyTo(live, overwrite = true)
+            // A backup from before sticker looks upgrades to the default look on first open: randomize those again.
+            if (backupVersion < STICKER_DB_VERSION) settings.looksRandomized = false
             ReminderLog.log("BACKUP", "restored; restart pending")
             scheduleRearm()
         } finally {
@@ -94,7 +97,8 @@ class BackupManager @Inject constructor(
     }
 
     /** The decrypted file must be a healthy jPill database that this version of the app can open. */
-    private fun validate(file: File) {
+    /** Returns the backup database's schema version. */
+    private fun validate(file: File): Int {
         val magic = ByteArray(16)
         file.inputStream().use { it.read(magic) }
         if (!magic.contentEquals("SQLite format 3\u0000".toByteArray(Charsets.ISO_8859_1))) {
@@ -115,6 +119,7 @@ class BackupManager @Inject constructor(
                     it, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('pills','schedules','dose_logs')", null
                 ) == 3L
             if (!ok) throw BackupException(BackupException.Reason.INVALID_DATA, "The backup doesn't contain a valid jPill database.")
+            return it.version
         }
     }
 
@@ -137,6 +142,8 @@ class BackupManager @Inject constructor(
         /** True once a restore swapped the database file under this process; the process is then stale and about to exit. */
         @Volatile var replacedInThisProcess = false
             private set
+        /** First schema version with sticker looks (DB v8). */
+        private const val STICKER_DB_VERSION = 8
         private const val SAFETY_COPY_NAME = "pre-restore.db"
         private const val SAFETY_COPY_MAX_AGE_MS = 7L * 24 * 3600 * 1000
 
