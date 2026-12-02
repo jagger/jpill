@@ -129,7 +129,11 @@ fun TimelineTile(
     val pill = entry.pill
     val handled = entry.isHandled
     val subline = if (handled) {
-        val verb = if (entry.handledStatus == DoseStatus.SKIPPED) "Skipped" else "Taken"
+        val verb = when (entry.handledStatus) {
+            DoseStatus.SKIPPED -> "Skipped"
+            DoseStatus.LATE -> "Taken late"
+            else -> "Taken"
+        }
         val at = Instant.ofEpochMilli(entry.handledAt ?: 0L).atZone(ZoneId.systemDefault()).format(clock)
         "$verb at $at  ·  ${RxFormLogic.doseLabel(pill)}"
     } else {

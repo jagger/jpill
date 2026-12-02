@@ -127,7 +127,7 @@ Foreign key → `PillEntity`. Fields:
 - `reminderAdvanceMinutes` (default 30), `isCritical` (default true)
 
 ### DoseLogEntity (`dose_logs` table)
-`pillId`, `scheduleId` (nullable; null for as-needed doses), `timestamp`, `status` (`TAKEN` | `SKIPPED` | `MISSED`), `note`, `amount` (dose in the pill's unit when logged; null on pre-v2 logs, which fall back to the pill's current dose)
+`pillId`, `scheduleId` (nullable; null for as-needed doses), `timestamp`, `status` (`TAKEN` | `SKIPPED` | `MISSED` | `LATE`; `DoseStatus.countsAsTaken` is true for TAKEN and LATE), `note`, `amount` (dose in the pill's unit when logged; null on pre-v2 logs, which fall back to the pill's current dose)
 
 ### TimelineEntry (`core/data/model/`)
 In-memory projection: `pill: PillEntity`, `schedule: ScheduleEntity`, `dueTime: LocalDateTime`. Used to drive the home screen timeline.
@@ -163,6 +163,12 @@ In-memory projection: `pill: PillEntity`, `schedule: ScheduleEntity`, `dueTime: 
 - `StickerLook.fromTagId` (SHA-256 of `"jpill-sticker-v1:" + tagId`, bytes 0..3 mod 7/8/8/8) is FROZEN so a sticker made from a suggestion keeps matching on any phone; `StickerLookTest` pins golden values computed independently with Python hashlib. Never change the prefix, byte positions or enum orders.
 - `core/util/StickerGeometry` is pure (polylines in the unit square, unit-tested); `ui/sticker/StickerView` draws it on white "paper". `add_pill/ui/StickerPickers` has `LookPicker` and `StickerSuggestion` (shown under the NFC panel; `PillFormViewModel.lookOwner` warns about a duplicate look). Unknown-tag scans start a new medicine with `fromTagId` applied. The widget still uses only the symbol color.
 - The plain red circle (`StickerLook.DEFAULT`) is only a fallback: it looks like a flag and makes every medicine identical, so `StickerLook.random(taken)` (never the default, never a taken look) gives a new medicine its look (`PillFormViewModel` init) and `LookRandomizer` (run once from `MainActivity`, flag `AppSettings.looksRandomized`, re-armed when restoring a pre-v8 backup) replaces the default on medicines the v8 migration reset.
+
+## Late doses
+
+- A scheduled dose taken after it was already logged MISSED is turned into ONE `LATE` entry instead of getting a second TAKEN row: `PillRepository.logDose` asks `core/util/LateDoseResolver` (pure, unit-tested) for the MISSED log to convert, then `PillDao.convertMissedToLate` moves it to the take time, keeps the due time in `note` ("Due 7:29 PM", shown by `HistoryFormatter.timeLine` and in the CSV Note column) and uses the tablet. All taken paths (notification button, Home, NFC, widget) go through `logDose`, so all get it.
+- It is only "late" if the latest MISSED entry of that schedule has not been handled since and the take comes within min(12 h, 3/4 of the gap to the next dose); otherwise it is an ordinary TAKEN. A tap right after the conversion is de-duplicated (`logDoseAndAdjustSupply` also looks for a LATE row). No schema change: `status` is stored by name.
+- Anything that counts doses as taken must use `countsAsTaken` (supply, `getTakenLogsSince` for 24h totals and ingredient limits, adherence, coverage, tag-scan "already logged"). The History row colors LATE with the tertiary color.
 
 ## Archive and Delete
 

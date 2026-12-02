@@ -3,6 +3,7 @@ package com.jagger.timer.nfc
 
 import com.jagger.timer.core.data.local.entity.DoseLogEntity
 import com.jagger.timer.core.data.local.entity.DoseStatus
+import com.jagger.timer.core.data.local.entity.countsAsTaken
 import com.jagger.timer.core.data.local.entity.PillEntity
 import com.jagger.timer.core.data.local.entity.ScheduleEntity
 import com.jagger.timer.core.data.local.entity.ScheduleType
@@ -73,7 +74,7 @@ object TagScanResolver {
         if (pill == null) return ScanDecision.UnknownTag
         if (pill.isArchived) return ScanDecision.Archived(pill)
 
-        val lastTaken = logs.filter { it.status == DoseStatus.TAKEN && it.timestamp <= nowMillis }.maxByOrNull { it.timestamp }
+        val lastTaken = logs.filter { it.status.countsAsTaken && it.timestamp <= nowMillis }.maxByOrNull { it.timestamp }
         if (lastTaken != null && nowMillis - lastTaken.timestamp < DUPLICATE_WINDOW_MILLIS) {
             return ScanDecision.AlreadyTaken(pill, lastTaken.timestamp, nextDue(schedules, logs, nowMillis, zone)?.second, null)
         }

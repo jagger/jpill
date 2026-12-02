@@ -38,6 +38,16 @@ object HistoryFormatter {
     fun timeLabel(timestampMillis: Long, zone: ZoneId, locale: Locale = Locale.getDefault()): String =
         DateTimeFormatter.ofPattern("h:mm a", locale).format(Instant.ofEpochMilli(timestampMillis).atZone(zone))
 
+    /**
+     * The row's second line: when it was logged, and for a LATE dose also when it was due ("11:30 PM  ·  Due 7:29 PM"),
+     * because the entry sits at the time it was actually taken.
+     */
+    fun timeLine(row: DoseHistoryRow, zone: ZoneId, locale: Locale = Locale.getDefault()): String {
+        val time = timeLabel(row.timestamp, zone, locale)
+        val due = row.note?.takeIf { row.status == DoseStatus.LATE && it.isNotBlank() }
+        return if (due == null) time else "$time  ·  $due"
+    }
+
     /** "20 mg", "1000 mg", "27.5 mg", or null when no amount was recorded. */
     fun amountLabel(row: DoseHistoryRow): String? =
         row.amount?.let { RxFormLogic.formatCount(it) + " " + row.pillUnit }
@@ -46,5 +56,6 @@ object HistoryFormatter {
         DoseStatus.TAKEN -> "Taken"
         DoseStatus.SKIPPED -> "Skipped"
         DoseStatus.MISSED -> "Missed"
+        DoseStatus.LATE -> "Late"
     }
 }

@@ -33,5 +33,10 @@ data class DoseLogEntity(
 enum class DoseStatus {
     TAKEN,
     SKIPPED,
-    MISSED
+    MISSED,
+    /** A scheduled dose that was taken after it had already been logged as MISSED: the MISSED entry is turned into this. */
+    LATE
 }
+
+/** TAKEN and LATE both mean the dose was swallowed: supply, 24h totals and adherence treat them the same. */
+val DoseStatus.countsAsTaken: Boolean get() = this == DoseStatus.TAKEN || this == DoseStatus.LATE

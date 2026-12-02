@@ -32,4 +32,10 @@ class HistoryCsvTest {
     }
 
     @Test fun archivedIsTagged() = assertTrue(HistoryCsv.build(listOf(row("Old", archived = true)), ZoneOffset.UTC).contains("Old (archived)"))
+
+    @Test fun aLateDoseExportsAsLateWithItsDueTime() {
+        val ts = java.time.LocalDateTime.of(2026, 12, 1, 23, 30).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val csv = HistoryCsv.build(listOf(DoseHistoryRow(1, 1, "Alpha", "mg", false, ts, DoseStatus.LATE, 10.0, "Due 7:29 PM")), ZoneOffset.UTC)
+        assertTrue(csv, csv.contains("2026-12-01,23:30,Alpha,Late,10,mg,Due 7:29 PM"))
+    }
 }

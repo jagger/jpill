@@ -44,6 +44,11 @@ class AdherenceCalcTest {
         assertEquals(4, d.expected); assertEquals(2, d.taken); assertEquals(50, d.percent)
     }
 
+    @Test fun aLateDoseCountsAsTaken() {
+        val d = days(listOf(row(today, DoseStatus.LATE), row(today, DoseStatus.TAKEN, hour = 20))).last()
+        assertEquals(2, d.expected); assertEquals(2, d.taken); assertEquals(100, d.percent)
+    }
+
     @Test fun asNeededDosesDoNotCount() {
         val d = days(listOf(row(today, DoseStatus.TAKEN, schedule = null))).last()
         assertFalse(d.hasData)

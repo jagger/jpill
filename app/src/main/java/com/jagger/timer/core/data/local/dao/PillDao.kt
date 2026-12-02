@@ -4,6 +4,7 @@ package com.jagger.timer.core.data.local.dao
 import androidx.room.*
 import com.jagger.timer.core.data.local.entity.DoseLogEntity
 import com.jagger.timer.core.data.local.entity.DoseStatus
+import com.jagger.timer.core.data.local.entity.countsAsTaken
 import com.jagger.timer.core.util.SupplyCalculator
 import com.jagger.timer.core.data.local.entity.PillEntity
 import com.jagger.timer.core.data.local.entity.ScheduleEntity
@@ -128,13 +129,15 @@ interface PillDao {
     suspend fun logDoseAndAdjustSupply(log: DoseLogEntity): Long {
         // A double tap (or a tap plus the notification button) must not log the same dose twice.
         if (log.status != DoseStatus.MISSED) {
-            val dup = findRecentDuplicate(
-                log.pillId, log.status, log.scheduleId, log.timestamp - DUPLICATE_WINDOW_MILLIS, log.timestamp + DUPLICATE_WINDOW_MILLIS
-            )
+            val from = log.timestamp - DUPLICATE_WINDOW_MILLIS
+            val to = log.timestamp + DUPLICATE_WINDOW_MILLIS
+            var dup = findRecentDuplicate(log.pillId, log.status, log.scheduleId, from, to)
+            // A tap right after the dose was turned into LATE is the same dose, not a second one.
+            if (dup == null && log.status == DoseStatus.TAKEN) dup = findRecentDuplicate(log.pillId, DoseStatus.LATE, log.scheduleId, from, to)
             if (dup != null) return dup
         }
         val id = insertDoseLog(log)
-        if (log.status == DoseStatus.TAKEN) {
+        if (log.status.countsAsTaken) {
             val pill = getPillById(log.pillId)
             val supply = pill?.supplyCount
             if (pill != null && supply != null) {
@@ -152,6 +155,20 @@ interface PillDao {
     """)
     suspend fun findRecentDuplicate(pillId: Long, status: DoseStatus, scheduleId: Long?, from: Long, to: Long): Long?
 
+    /**
+     * Turns a MISSED log into LATE because the dose was taken after all: the entry moves to the time it was really taken,
+     * and the tablets are used (a missed dose had not used any). Null if [logId] is not a MISSED log.
+     */
+    @Transaction
+    suspend fun convertMissedToLate(logId: Long, takenAt: Long, amount: Double?, note: String?): DoseLogEntity? {
+        val old = getDoseLogById(logId) ?: return null
+        if (old.status != DoseStatus.MISSED) return null
+        val new = old.copy(status = DoseStatus.LATE, timestamp = takenAt, amount = amount ?: old.amount, note = note ?: old.note)
+        updateDoseLog(new)
+        adjustSupplyBy(old.pillId, -1)
+        return new
+    }
+
     @Query("SELECT * FROM dose_logs WHERE id = :logId")
     suspend fun getDoseLogById(logId: Long): DoseLogEntity?
 
@@ -166,7 +183,7 @@ interface PillDao {
     suspend fun deleteDoseLogAndRestoreSupply(logId: Long): DoseLogEntity? {
         val old = getDoseLogById(logId) ?: return null
         deleteDoseLogById(logId)
-        if (old.status == DoseStatus.TAKEN) adjustSupplyBy(old.pillId, +1)
+        if (old.status.countsAsTaken) adjustSupplyBy(old.pillId, +1)
         return old
     }
 
@@ -179,8 +196,8 @@ interface PillDao {
         val old = getDoseLogById(logId) ?: return null
         val new = old.copy(status = status, timestamp = timestamp, amount = amount)
         updateDoseLog(new)
-        if (old.status == DoseStatus.TAKEN && status != DoseStatus.TAKEN) adjustSupplyBy(old.pillId, +1)
-        if (old.status != DoseStatus.TAKEN && status == DoseStatus.TAKEN) adjustSupplyBy(old.pillId, -1)
+        if (old.status.countsAsTaken && !status.countsAsTaken) adjustSupplyBy(old.pillId, +1)
+        if (!old.status.countsAsTaken && status.countsAsTaken) adjustSupplyBy(old.pillId, -1)
         return new
     }
 
@@ -197,7 +214,7 @@ interface PillDao {
     @Query("SELECT * FROM dose_logs WHERE pillId = :pillId ORDER BY timestamp DESC")
     fun getLogsForPill(pillId: Long): Flow<List<DoseLogEntity>>
 
-    @Query("SELECT * FROM dose_logs WHERE pillId = :pillId AND status = 'TAKEN' AND timestamp > :sinceMillis ORDER BY timestamp DESC")
+    @Query("SELECT * FROM dose_logs WHERE pillId = :pillId AND status IN ('TAKEN', 'LATE') AND timestamp > :sinceMillis ORDER BY timestamp DESC")
     fun getTakenLogsSince(pillId: Long, sinceMillis: Long): Flow<List<DoseLogEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
