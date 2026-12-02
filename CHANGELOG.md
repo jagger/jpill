@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-01
+
 ### Changed
 - **A dose you take late now shows as one "Late" entry, not a miss plus a take.** When a scheduled dose has already been logged as missed and you then take it (from the reminder, the Home buttons, an NFC tag or the widget), the missed entry becomes **Late** instead of a second "Taken" row appearing next to it. The entry moves to the time you actually took it and keeps when it was due ("11:30 PM  ·  Due 7:29 PM"). It counts as taken for supply, adherence, the daily-limit checks and the CSV (status "Late", the due time in the Note column), and History has a new **Late** filter. A take counts as late only if it is soon after the due time (at most 12 hours, and well before the next dose); after that it is just a normal take.
 
@@ -267,7 +269,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - Scheduling engine with AlarmManager exact alarms and a foreground reminder service.
 - Basic home screen for testing, and runtime notification permission for Android 15.
 
-[Unreleased]: https://github.com/jagger/jpill/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/jagger/jpill/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/jagger/jpill/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/jagger/jpill/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/jagger/jpill/compare/v0.12.3...v0.13.0
 [0.12.3]: https://github.com/jagger/jpill/compare/v0.12.2...v0.12.3
