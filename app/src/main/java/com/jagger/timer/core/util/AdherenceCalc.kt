@@ -3,6 +3,7 @@ package com.jagger.timer.core.util
 
 import com.jagger.timer.core.data.local.dao.DoseHistoryRow
 import com.jagger.timer.core.data.local.entity.DoseStatus
+import com.jagger.timer.core.data.local.entity.countsAsTaken
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -20,7 +21,7 @@ data class DayAdherence(val date: LocalDate, val taken: Int, val expected: Int) 
 
 /**
  * Daily adherence for the History heatmap. Only scheduled doses count (as-needed doses have no "expected" number):
- * a day's percentage is TAKEN divided by TAKEN + SKIPPED + MISSED among doses that belong to a schedule, filed under
+ * a day's percentage is (TAKEN + LATE) divided by TAKEN + LATE + SKIPPED + MISSED among doses that belong to a schedule, filed under
  * the day they were logged. Pure, so it is unit-tested.
  */
 object AdherenceCalc {
@@ -33,7 +34,7 @@ object AdherenceCalc {
             val d = Instant.ofEpochMilli(r.timestamp).atZone(zone).toLocalDate()
             if (d.isBefore(start) || d.isAfter(today)) continue
             expected.merge(d, 1, Int::plus)
-            if (r.status == DoseStatus.TAKEN) taken.merge(d, 1, Int::plus)
+            if (r.status.countsAsTaken) taken.merge(d, 1, Int::plus)
         }
         return (0 until days).map { i ->
             val d = start.plusDays(i.toLong())

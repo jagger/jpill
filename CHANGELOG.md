@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Changed
+- **A dose you take late now shows as one "Late" entry, not a miss plus a take.** When a scheduled dose has already been logged as missed and you then take it (from the reminder, the Home buttons, an NFC tag or the widget), the missed entry becomes **Late** instead of a second "Taken" row appearing next to it. The entry moves to the time you actually took it and keeps when it was due ("11:30 PM  ·  Due 7:29 PM"). It counts as taken for supply, adherence, the daily-limit checks and the CSV (status "Late", the due time in the Note column), and History has a new **Late** filter. A take counts as late only if it is soon after the due time (at most 12 hours, and well before the next dose); after that it is just a normal take.
+
 ## [0.13.1] - 2026-12-01
 
 ### Changed

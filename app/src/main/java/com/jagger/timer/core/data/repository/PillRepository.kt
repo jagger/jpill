@@ -5,6 +5,7 @@ import com.jagger.timer.core.data.local.dao.DoseHistoryRow
 import com.jagger.timer.core.data.local.dao.PillDao
 import com.jagger.timer.core.data.local.entity.DoseLogEntity
 import com.jagger.timer.core.data.local.entity.DoseStatus
+import kotlinx.coroutines.flow.first
 import com.jagger.timer.core.data.local.entity.PillEntity
 import com.jagger.timer.core.data.local.entity.ScheduleEntity
 import kotlinx.coroutines.flow.Flow
@@ -53,8 +54,27 @@ class PillRepository @Inject constructor(
 
     fun getLogsForPill(pillId: Long): Flow<List<DoseLogEntity>> = pillDao.getLogsForPill(pillId)
 
-    /** Logs a dose; a TAKEN dose also decrements the pill's supply, atomically. */
-    suspend fun logDose(log: DoseLogEntity): Long = pillDao.logDoseAndAdjustSupply(log)
+    /**
+     * Logs a dose; a TAKEN dose also decrements the pill's supply, atomically. A scheduled dose taken after it was already
+     * logged as MISSED does not add a second entry: the MISSED one becomes LATE ([LateDoseResolver]), and its id is returned.
+     */
+    suspend fun logDose(log: DoseLogEntity): Long {
+        if (log.status == DoseStatus.TAKEN && log.scheduleId != null) {
+            val schedule = pillDao.getSchedulesForPill(log.pillId).first().firstOrNull { it.id == log.scheduleId }
+            if (schedule != null) {
+                val missed = com.jagger.timer.core.util.LateDoseResolver.findMissedToConvert(
+                    pillDao.getLogsForPill(log.pillId).first(), schedule, log.timestamp
+                )
+                if (missed != null) {
+                    val late = pillDao.convertMissedToLate(
+                        missed.id, log.timestamp, log.amount, com.jagger.timer.core.util.LateDoseResolver.dueNote(missed)
+                    )
+                    if (late != null) return late.id
+                }
+            }
+        }
+        return pillDao.logDoseAndAdjustSupply(log)
+    }
 
     suspend fun deleteDoseLog(logId: Long): DoseLogEntity? = pillDao.deleteDoseLogAndRestoreSupply(logId)
 

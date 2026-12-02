@@ -168,6 +168,7 @@ private fun HistoryRow(row: DoseHistoryRow, zone: ZoneId, onLongClick: () -> Uni
         DoseStatus.TAKEN -> MaterialTheme.colorScheme.primary
         DoseStatus.SKIPPED -> MaterialTheme.colorScheme.onSurfaceVariant
         DoseStatus.MISSED -> MaterialTheme.colorScheme.error
+        DoseStatus.LATE -> MaterialTheme.colorScheme.tertiary
     }
     Row(
         modifier = Modifier.fillMaxWidth()
@@ -178,7 +179,7 @@ private fun HistoryRow(row: DoseHistoryRow, zone: ZoneId, onLongClick: () -> Uni
         Column(modifier = Modifier.weight(1f)) {
             Text(row.pillName + if (row.isArchived) " (archived)" else "", style = MaterialTheme.typography.bodyLarge)
             Text(
-                HistoryFormatter.timeLabel(row.timestamp, zone),
+                HistoryFormatter.timeLine(row, zone),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

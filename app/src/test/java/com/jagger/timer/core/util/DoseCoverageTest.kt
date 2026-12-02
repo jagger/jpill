@@ -19,6 +19,10 @@ class DoseCoverageTest {
         assertNotNull(DoseCoverage.findCovering(listOf(log(-30)), 1, due, due - 29 * min))
     }
 
+    @Test fun aLateDoseCoversItToo() {
+        assertNotNull(DoseCoverage.findCovering(listOf(log(15, DoseStatus.LATE)), 1, due, due + 20 * min))
+    }
+
     @Test fun skippedCountsToo() {
         assertNotNull(DoseCoverage.findCovering(listOf(log(-5, DoseStatus.SKIPPED)), 1, due, due))
     }

@@ -4,6 +4,7 @@ package com.jagger.timer.archive.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jagger.timer.core.data.local.entity.DoseStatus
+import com.jagger.timer.core.data.local.entity.countsAsTaken
 import com.jagger.timer.core.data.local.entity.PillEntity
 import com.jagger.timer.core.data.repository.PillRepository
 import com.jagger.timer.core.util.ScheduleManager
@@ -39,7 +40,7 @@ class ArchivedViewModel @Inject constructor(
             } else {
                 combine(pills.map { pillRepository.getLogsForPill(it.id) }) { logsPerPill ->
                     pills.zip(logsPerPill.toList()).map { (pill, logs) ->
-                        val taken = logs.filter { it.status == DoseStatus.TAKEN }
+                        val taken = logs.filter { it.status.countsAsTaken }
                         ArchivedItem(pill, taken.size, taken.maxOfOrNull { it.timestamp })
                     }
                 }

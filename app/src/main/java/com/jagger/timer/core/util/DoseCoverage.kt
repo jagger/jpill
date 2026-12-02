@@ -3,6 +3,7 @@ package com.jagger.timer.core.util
 
 import com.jagger.timer.core.data.local.entity.DoseLogEntity
 import com.jagger.timer.core.data.local.entity.DoseStatus
+import com.jagger.timer.core.data.local.entity.countsAsTaken
 
 /**
  * Decides whether a scheduled dose has already been dealt with (taken or skipped), including a little early,
@@ -18,7 +19,7 @@ object DoseCoverage {
         return logs
             .filter {
                 it.scheduleId == scheduleId &&
-                    (it.status == DoseStatus.TAKEN || it.status == DoseStatus.SKIPPED) &&
+                    (it.status.countsAsTaken || it.status == DoseStatus.SKIPPED) &&
                     it.timestamp in start..nowMillis
             }
             .maxByOrNull { it.timestamp }

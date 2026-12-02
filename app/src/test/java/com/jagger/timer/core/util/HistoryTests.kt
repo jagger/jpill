@@ -23,6 +23,15 @@ class HistoryFormatterTest {
     private fun row(ts: Long, status: DoseStatus = DoseStatus.TAKEN, name: String = "Ibuprofen", amount: Double? = 200.0, archived: Boolean = false) =
         DoseHistoryRow(1, 1, name, "mg", archived, ts, status, amount, null)
 
+    @Test fun aLateRowAlsoShowsWhenItWasDue() {
+        val late = DoseHistoryRow(1, 1, "Alpha", "mg", false, ms(2026, 11, 23, 23, 30), DoseStatus.LATE, 10.0, "Due 7:29 PM")
+        assertEquals("11:30 PM  ·  Due 7:29 PM", HistoryFormatter.timeLine(late, zone, Locale.US))
+        // other statuses and notes are not shown on the row
+        assertEquals("11:30 PM", HistoryFormatter.timeLine(late.copy(status = DoseStatus.TAKEN), zone, Locale.US))
+        assertEquals("11:30 PM", HistoryFormatter.timeLine(late.copy(note = null), zone, Locale.US))
+        assertEquals("11:30 PM", HistoryFormatter.timeLine(late.copy(note = "  "), zone, Locale.US))
+    }
+
     @Test fun dayLabels() {
         assertEquals("Today", HistoryFormatter.dayLabel(today, today, Locale.US))
         assertEquals("Yesterday", HistoryFormatter.dayLabel(today.minusDays(1), today, Locale.US))
@@ -52,7 +61,7 @@ class HistoryFormatterTest {
         assertEquals("27.5 mg", HistoryFormatter.amountLabel(row(0, amount = 27.5)))
         assertNull(HistoryFormatter.amountLabel(row(0, amount = null)))
         assertEquals("2:05 PM", HistoryFormatter.timeLabel(ms(2026, 11, 23, 14, 5), zone, Locale.US))
-        assertEquals(listOf("Taken", "Skipped", "Missed"), DoseStatus.values().map { HistoryFormatter.statusLabel(it) })
+        assertEquals(listOf("Taken", "Skipped", "Missed", "Late"), DoseStatus.values().map { HistoryFormatter.statusLabel(it) })
     }
 }
 
