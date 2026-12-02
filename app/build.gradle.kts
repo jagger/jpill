@@ -121,6 +121,9 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
+    // Room 2.8's MigrationTestHelper reads schema files with kotlinx.serialization 1.8+, but the app's other libraries
+    // resolve 1.7.3 and the androidTest classpath follows the debug one. Raise it for debug builds (release is unchanged).
+    debugImplementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
