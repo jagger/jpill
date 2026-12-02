@@ -61,8 +61,9 @@ class HistoryDbTest {
         val db = memoryDb(); val dao = db.pillDao()
         val a = dao.insertPill(PillEntity(name = "Alpha", dosage = "10", unit = "mg", color = 0))
         val b = dao.insertPill(PillEntity(name = "Beta", dosage = "5", unit = "mg", color = 0))
-        (1..5).forEach { dao.logDoseAndAdjustSupply(DoseLogEntity(pillId = a, timestamp = it.toLong(), status = DoseStatus.TAKEN)) }
-        dao.logDoseAndAdjustSupply(DoseLogEntity(pillId = b, timestamp = 10, status = DoseStatus.TAKEN))
+        // a minute apart: doses closer than the double-tap window (10 s) are treated as one dose and not saved twice
+        (1..5).forEach { dao.logDoseAndAdjustSupply(DoseLogEntity(pillId = a, timestamp = it * 60_000L, status = DoseStatus.TAKEN)) }
+        dao.logDoseAndAdjustSupply(DoseLogEntity(pillId = b, timestamp = 10 * 60_000L, status = DoseStatus.TAKEN))
         assertEquals(3, dao.getHistory(-1, "", 3).first().size)
 
         dao.deletePill(dao.getPillById(b)!!)

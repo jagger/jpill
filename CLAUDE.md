@@ -11,7 +11,7 @@ App name: jPill (launcher label: jPill)
 ## Target Platform
 
 - **Min SDK**: 35 (Android 15) — use features available from API 35 onward without version guards
-- **Target SDK**: 35
+- **Target SDK**: 35 (`compileSdk` is 37.2, which the current AndroidX libraries require; min/target stay 35)
 - **Language**: Kotlin
 - **UI toolkit**: Jetpack Compose
 
