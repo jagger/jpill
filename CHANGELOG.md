@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-05
+
 ### Changed
 - **Logging a repeat or early dose now needs a 3-second hold.** "Log it anyway" (Home) and "Log another anyway" / "Log it anyway" (NFC scan card) are hold-to-confirm buttons, so a double tap or a stray touch can't log an extra dose. Letting go early cancels. With TalkBack, use the "Confirm" custom action instead.
 
@@ -277,7 +279,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - Scheduling engine with AlarmManager exact alarms and a foreground reminder service.
 - Basic home screen for testing, and runtime notification permission for Android 15.
 
-[Unreleased]: https://github.com/jagger/jpill/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/jagger/jpill/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/jagger/jpill/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/jagger/jpill/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/jagger/jpill/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/jagger/jpill/compare/v0.13.0...v0.13.1
