@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxHeight
+import com.jagger.timer.ui.components.HoldToConfirmButton
 import com.jagger.timer.core.data.catalog.OtcCatalog
 import com.jagger.timer.core.util.CooldownStatus
 import com.jagger.timer.core.util.IngredientLogic
@@ -172,9 +173,7 @@ fun HomeScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.takeNow(item.pill); confirmEarly = null }) {
-                    Text("Log it anyway")
-                }
+                HoldToConfirmButton("Log it anyway", { viewModel.takeNow(item.pill); confirmEarly = null })
             },
             dismissButton = {
                 TextButton(onClick = { confirmEarly = null }) { Text("Cancel") }

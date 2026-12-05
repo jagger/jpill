@@ -48,6 +48,7 @@ import com.jagger.timer.core.util.CooldownStatus
 import com.jagger.timer.core.util.IngredientLogic
 import com.jagger.timer.core.util.RxFormLogic
 import com.jagger.timer.core.util.TimerLogic
+import com.jagger.timer.ui.components.HoldToConfirmButton
 import com.jagger.timer.ui.theme.JPillTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -185,7 +186,7 @@ class NfcScanActivity : ComponentActivity() {
                 Title("Already logged")
                 Body("${name(d.pill)} was logged at ${at(d.atMillis)}." + (d.nextDueMillis?.let { " Next dose at ${at(it)}." } ?: ""))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { viewModel.logDose(d.pill, d.scheduleId) {} }, Modifier.heightIn(min = 48.dp)) { Text("Log another anyway") }
+                    HoldToConfirmButton("Log another anyway", { viewModel.logDose(d.pill, d.scheduleId) {} })
                     TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text("Close") }
                 }
             }
@@ -205,7 +206,7 @@ class NfcScanActivity : ComponentActivity() {
                     append("Check your label before taking more.")
                 }
                 Body("${name(d.pill)}: $why")
-                ConfirmRow("Log it anyway", onClose) { viewModel.logDose(d.pill, null) {} }
+                HoldConfirmRow("Log it anyway", onClose) { viewModel.logDose(d.pill, null) {} }
             }
         }
     }
@@ -240,6 +241,14 @@ class NfcScanActivity : ComponentActivity() {
 
     @Composable
     private fun CloseRow(onClose: () -> Unit) = TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text("Close") }
+
+    @Composable
+    private fun HoldConfirmRow(label: String, onClose: () -> Unit, onConfirm: () -> Unit) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            HoldToConfirmButton(label, onConfirm)
+            TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
+        }
+    }
 
     @Composable
     private fun ConfirmRow(label: String, onClose: () -> Unit, onConfirm: () -> Unit) {
