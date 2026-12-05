@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Changed
+- **Logging a repeat or early dose now needs a 3-second hold.** "Log it anyway" (Home) and "Log another anyway" / "Log it anyway" (NFC scan card) are hold-to-confirm buttons, so a double tap or a stray touch can't log an extra dose. Letting go early cancels. With TalkBack, use the "Confirm" custom action instead.
+
 ## [0.15.0] - 2026-12-02
 
 ### Changed
