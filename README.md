@@ -43,7 +43,13 @@ jPill is not on an app store. You sideload the APK from the latest [release](htt
 
 **Full step-by-step guide, update and uninstall notes, and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).**
 
-**Updating:** install the new APK over the old one. Your medicines and history are kept, because every official release is signed with the same key.
+**Automatic updates with Obtainium:** [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from GitHub releases and tells you when a new one is out.
+
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jagger/jpill)
+
+Or open Obtainium, choose **Add App**, and paste `https://github.com/jagger/jpill`. It installs the same signed APK as the release page, so the signing certificate below still applies.
+
+**Updating:** install the new APK over the old one (Obtainium does this for you). Your medicines and history are kept, because every official release is signed with the same key.
 
 **Verify what you downloaded.** Each release has a `.sha256` file with the APK's checksum, and every APK is signed with the same certificate:
 
