@@ -8,7 +8,7 @@ plugins {
 }
 
 // Single source of truth for the app version (SemVer). Bump here, add a CHANGELOG.md entry, tag vX.Y.Z.
-val appVersion = "0.15.1"
+val appVersion = "0.16.0"
 
 // Release signing: the keystore lives OUTSIDE the repository. Put its details in keystore.properties (gitignored)
 // at the project root: storeFile, storePassword, keyAlias, keyPassword. Without it, assembleRelease is unsigned.
@@ -18,13 +18,13 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.jagger.timer"
+    namespace = "cc.jagger.jpill"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "com.jagger.timer"
+        applicationId = "cc.jagger.jpill"
         minSdk = 35
         targetSdk = 35
         // 0.1.0 -> 100, 1.2.3 -> 10203: always increases with the version

@@ -5,4 +5,4 @@
 -renamesourcefileattribute SourceFile
 
 # Enums are stored and looked up by name (Room converters, SharedPreferences): never rename or drop their constants.
--keepclassmembers enum com.jagger.timer.** { *; }
+-keepclassmembers enum cc.jagger.jpill.** { *; }
