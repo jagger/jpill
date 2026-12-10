@@ -18,13 +18,13 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.jagger.timer"
+    namespace = "cc.jagger.jpill"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "com.jagger.timer"
+        applicationId = "cc.jagger.jpill"
         minSdk = 35
         targetSdk = 35
         // 0.1.0 -> 100, 1.2.3 -> 10203: always increases with the version

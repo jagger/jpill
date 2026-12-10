@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project
 
 **jPill** — an Android medication and general-purpose timer app (formerly JaggerNauTimer).
-Package: `com.jagger.timer`  
+Package: `cc.jagger.jpill`  
 App name: jPill (launcher label: jPill)
 
 ## Target Platform
@@ -24,7 +24,7 @@ App name: jPill (launcher label: jPill)
 ./gradlew test                   # run unit tests
 ./gradlew connectedAndroidTest   # run instrumented tests on device/emulator
 ./gradlew lint                   # run lint checks
-./gradlew testDebugUnitTest --tests "com.jagger.timer.MyTest#myMethod"  # run single test
+./gradlew testDebugUnitTest --tests "cc.jagger.jpill.MyTest#myMethod"  # run single test
 ```
 
 If the system JDK is a JRE without `javac`, point Gradle at a full JDK 17, e.g.
@@ -81,7 +81,7 @@ MVVM with Android Architecture Components:
 Package by feature:
 
 ```
-app/src/main/java/com/jagger/timer/
+app/src/main/java/cc/jagger/jpill/
   home/
     ui/           HomeScreen.kt          — timeline view, FAB, empty state
     viewmodel/    HomeViewModel.kt
@@ -191,7 +191,7 @@ For medicines taken when needed (ibuprofen, acetaminophen, ...), not on a schedu
 - Two channels, picked by schedule type: **`pill_reminders_alarm`** for timed doses (FIXED_TIME / INTERVAL / unknown): alarm sound on `USAGE_ALARM` so silent mode and Do Not Disturb (alarms allowed) don't mute it, `CATEGORY_ALARM`, full-screen intent. **`pill_reminders_general`** for TIME_SLOT doses ("Morning", no exact time): normal notification sound, `CATEGORY_REMINDER`, no full-screen. A channel's sound type is immutable once created, so changing it needs a new id (the old `pill_reminders` is deleted in `ReminderNotifier.ensureChannel`, also run from `TimerApplication`).
 - Slot doses get a 6 h missed grace (`MissedDoseDetector.SLOT_GRACE_MINUTES`) because a late dose is fine; others get 60 min.
 - Snooze is its own alarm (`AlarmScheduler.scheduleSnooze`, request code `1_000_000 + scheduleId`) so it can't replace the schedule's next regular alarm.
-- `reminderlog/ReminderLog` is a persistent trace (app's external files dir `reminder_log.txt`, capped, mirrored to logcat tag `jPillAlarm`): every ARM/PLAN, RECEIVED, NOTIFY (with notification/channel/DND state), DOSE ACTION, SNOOZE, MISSED (or `MISSED, NO ALARM` when the reminder alarm never fired), REARM. UI: Settings > Developer tools > Reminder log (armed list, Re-arm all, Share, Clear). Read it on the phone with `adb pull /sdcard/Android/data/com.jagger.timer/files/reminder_log.txt`. Android re-arm: `AlarmReceiver` handles BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_SET and TIMEZONE_CHANGED with `refreshAlarms()`, and `MainActivity` runs `ScheduleManager.rearmMissing` on open (only catches alarms that are missing, not wrong ones). MY_PACKAGE_REPLACED was observed NOT being delivered after some `adb install -r` runs; cause unknown.
+- `reminderlog/ReminderLog` is a persistent trace (app's external files dir `reminder_log.txt`, capped, mirrored to logcat tag `jPillAlarm`): every ARM/PLAN, RECEIVED, NOTIFY (with notification/channel/DND state), DOSE ACTION, SNOOZE, MISSED (or `MISSED, NO ALARM` when the reminder alarm never fired), REARM. UI: Settings > Developer tools > Reminder log (armed list, Re-arm all, Share, Clear). Read it on the phone with `adb pull /sdcard/Android/data/cc.jagger.jpill/files/reminder_log.txt`. Android re-arm: `AlarmReceiver` handles BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_SET and TIMEZONE_CHANGED with `refreshAlarms()`, and `MainActivity` runs `ScheduleManager.rearmMissing` on open (only catches alarms that are missing, not wrong ones). MY_PACKAGE_REPLACED was observed NOT being delivered after some `adb install -r` runs; cause unknown.
 - What's new: `whatsnew/WhatsNew` parses the bundled `CHANGELOG.md` (copied into assets by the `copyChangelog` Gradle task); after an update `MainActivity` shows every version newer than `AppSettings.lastSeenVersionCode`, cleared with "Got it". Settings > About > What's new reopens the last five.
 
 Permissions declared in the manifest: `USE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `NFC`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (no foreground-service permissions, no INTERNET). `POST_NOTIFICATIONS` is requested at runtime in `MainActivity`, and by the NFC scan card after a timer scan on a phone that never opened jPill.
