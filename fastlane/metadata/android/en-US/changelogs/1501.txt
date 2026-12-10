@@ -1,0 +1,1 @@
+Logging a repeat or early dose now needs a 3-second hold, so a double tap or stray touch can't log an extra dose. Letting go early cancels. With TalkBack, use the Confirm custom action.

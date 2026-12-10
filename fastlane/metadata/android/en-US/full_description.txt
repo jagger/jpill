@@ -1,0 +1,20 @@
+jPill is a private medication reminder and timer app. Everything stays on your phone: it has no account, no ads, no analytics, and it does not request the INTERNET permission, so it cannot send anything anywhere.
+
+<b>Features</b>
+<ul>
+<li>Scheduled medicines: fixed times, time slots or repeating intervals; daily, weekly, monthly or "second Tuesday" schedules. Reminders use exact alarms and survive reboots; Taken, Skip and Snooze work from the notification.</li>
+<li>As-needed medicines: a live countdown to your next safe dose, a rolling 24-hour limit, and a warning if two medicines share an active ingredient.</li>
+<li>Prescriptions: supply tracking, refill reminders, and food and timing tags.</li>
+<li>History: every taken, skipped and missed dose, with CSV export.</li>
+<li>Timers that keep running with the app closed.</li>
+<li>Home-screen widget with wait times and a one-tap Take now.</li>
+<li>Optional fingerprint, face or PIN app lock, and an option to hide medicine names on the lock screen.</li>
+<li>Reminder reliability check with one-tap fixes for battery and notification settings.</li>
+<li>Encrypted backup to a file you control.</li>
+<li>NFC tags (beta): tap a sticker to confirm a dose or start a timer.</li>
+</ul>
+
+<b>Medical disclaimer</b>
+jPill is a personal organiser, not a medical device, and does not give medical advice. Always follow your medicine's label and your prescriber or pharmacist.
+
+Requires Android 15 or newer. Free software, licensed GPL-3.0-or-later.
