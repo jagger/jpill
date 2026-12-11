@@ -28,4 +28,4 @@ cp "$SRC" "$APK"
 echo "--- signature"
 "$APKSIGNER" verify --verbose --print-certs "$APK" | grep -E "^Verifies|Number of signers|certificate (DN|SHA-256)"
 ( cd "$OUT" && sha256sum "jpill-$VERSION.apk" > "jpill-$VERSION.apk.sha256" && cat "jpill-$VERSION.apk.sha256" )
-echo "--- ready: $APK (attach it and the .sha256 file to the GitHub release)"
+echo "--- ready: $APK (attach it and the .sha256 file to the GitHub release, then publish to the local store on bort with /opt/stacks/caddy/apps/publish-apk $APK)"
